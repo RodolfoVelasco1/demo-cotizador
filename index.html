@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cotizador de Propiedades - Demo</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      background: #f3f5f8;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      color: #1e293b;
+    }
+    .card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 460px;
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+    }
+    .badge {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+    }
+    h1 { font-size: 22px; margin: 0 0 6px; color: #0f172a; }
+    p.subtitle { font-size: 14px; color: #64748b; margin: 0 0 22px; }
+    .step { display: none; }
+    .step.active { display: block; animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #334155; }
+    select, input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 15px;
+      margin-bottom: 16px;
+      outline: none;
+      transition: border 0.2s;
+    }
+    select:focus, input:focus { border-color: #0f172a; }
+    .row { display: flex; gap: 12px; }
+    .row > div { flex: 1; }
+    button {
+      width: 100%;
+      padding: 13px;
+      background: #0f172a;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover { background: #1e293b; }
+    button.secondary {
+      background: #e2e8f0;
+      color: #334155;
+      margin-top: 10px;
+    }
+    button.secondary:hover { background: #cbd5e1; }
+    .result-box {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .result-label { font-size: 13px; color: #166534; font-weight: 600; text-transform: uppercase; }
+    .result-price { font-size: 25px; font-weight: 800; color: #14532d; margin: 8px 0; }
+    .disclaimer {
+      font-size: 12px;
+      color: #64748b;
+      line-height: 1.4;
+      background: #f8fafc;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+    }
+    .error { color: #dc2626; font-size: 13px; margin: -10px 0 14px; display: none; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <span class="badge">Autor: Rodolfo Velasco</span>
+  <h1>Cotizá tu propiedad</h1>
+  <p class="subtitle">Obtené un valor estimado de mercado en segundos.</p>
+
+  <!-- PASO 1: Datos de la propiedad -->
+  <div id="step1" class="step active">
+    <div class="row">
+      <div>
+        <label for="operacion">Operación</label>
+        <select id="operacion">
+          <option value="venta" selected>Venta</option>
+          <option value="alquiler">Alquiler mensual</option>
+        </select>
+      </div>
+      <div>
+        <label for="tipo">Tipo de propiedad</label>
+        <select id="tipo">
+          <option value="1">Departamento</option>
+          <option value="1.08">Casa</option>
+          <option value="0.95">PH</option>
+        </select>
+      </div>
+    </div>
+
+    <label for="zona">Zona / Barrio</label>
+    <select id="zona">
+      <option value="2850">Palermo (Ref. USD 2.850 / m²)</option>
+      <option value="2650">Belgrano (Ref. USD 2.650 / m²)</option>
+      <option value="2150">Caballito (Ref. USD 2.150 / m²)</option>
+      <option value="2400">Vicente López (Ref. USD 2.400 / m²)</option>
+      <option value="1750">Ramos Mejía (Ref. USD 1.750 / m²)</option>
+    </select>
+
+    <div class="row">
+      <div>
+        <label for="m2">Superficie (m²)</label>
+        <input type="number" id="m2" placeholder="Ej: 65" min="15" max="2000">
+      </div>
+      <div>
+        <label for="ambientes">Ambientes</label>
+        <select id="ambientes">
+          <option value="1.05">1 ambiente</option>
+          <option value="1" selected>2 ambientes</option>
+          <option value="0.97">3 ambientes</option>
+          <option value="0.94">4+ ambientes</option>
+        </select>
+      </div>
+    </div>
+
+    <label for="estado">Estado</label>
+    <select id="estado">
+      <option value="1.12">A estrenar</option>
+      <option value="1" selected>Muy bueno</option>
+      <option value="0.9">Bueno / Original</option>
+      <option value="0.78">A reciclar</option>
+    </select>
+
+    <div id="err1" class="error">Por favor, ingresá una superficie válida (mínimo 15 m²).</div>
+    <button onclick="irPaso2()">Continuar →</button>
+  </div>
+
+  <!-- PASO 2: Captura de datos del cliente -->
+  <div id="step2" class="step">
+    <p style="font-size:14px; margin-top:0; color:#334155;">
+      ¡Casi listo! Ingresá tus datos para ver la estimación y recibir el detalle.
+    </p>
+    <label for="nombre">Nombre y apellido</label>
+    <input type="text" id="nombre" placeholder="Ej: María González">
+
+    <label for="email">Correo electrónico</label>
+    <input type="email" id="email" placeholder="Ej: maria@gmail.com">
+
+    <label for="celular">Celular / WhatsApp</label>
+    <input type="tel" id="celular" placeholder="Ej: 11 5555-1234">
+
+    <div id="err2" class="error">Completá tu nombre, un email válido y un número de celular.</div>
+    <button onclick="calcular()">Ver cotización estimada</button>
+    <button class="secondary" onclick="volverPaso1()">← Volver</button>
+  </div>
+
+  <!-- PASO 3: Resultado -->
+  <div id="step3" class="step">
+    <div class="result-box">
+      <div class="result-label" id="resultLabel">Valor estimado de mercado</div>
+      <div class="result-price" id="precioResultado">USD 0 - USD 0</div>
+      <div style="font-size:13px; color:#15803d;" id="resumenProp"></div>
+    </div>
+
+    <div class="disclaimer">
+      <strong>Nota:</strong> Este cálculo es orientativo en base a valores de referencia por m² y coeficientes de ejemplo. Para una tasación profesional exacta, nos pondremos en contacto a la brevedad.
+      <br><br>
+      <em>(En la web real, en este momento los datos del cliente se guardan en tu panel y te llegan automáticamente por mail).</em>
+    </div>
+
+    <button onclick="reiniciar()">Hacer otra consulta</button>
+  </div>
+</div>
+
+<script>
+  function irPaso2() {
+    const m2 = parseFloat(document.getElementById('m2').value);
+    if (!m2 || m2 < 15) {
+      document.getElementById('err1').style.display = 'block';
+      return;
+    }
+    document.getElementById('err1').style.display = 'none';
+    document.getElementById('step1').classList.remove('active');
+    document.getElementById('step2').classList.add('active');
+  }
+
+  function volverPaso1() {
+    document.getElementById('step2').classList.remove('active');
+    document.getElementById('step1').classList.add('active');
+  }
+
+  function calcular() {
+    const nombre = document.getElementById('nombre').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const celular = document.getElementById('celular').value.trim();
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    const celOk = celular.replace(/\D/g, '').length >= 8;
+
+    if (!nombre || !emailOk || !celOk) {
+      document.getElementById('err2').style.display = 'block';
+      return;
+    }
+    document.getElementById('err2').style.display = 'none';
+
+    const operacion = document.getElementById('operacion').value;
+    const zonaSelect = document.getElementById('zona');
+    const precioM2 = parseFloat(zonaSelect.value);
+    const zonaTexto = zonaSelect.options[zonaSelect.selectedIndex].text.split(' (')[0];
+
+    const tipoSelect = document.getElementById('tipo');
+    const tipo = parseFloat(tipoSelect.value);
+    const tipoTexto = tipoSelect.options[tipoSelect.selectedIndex].text;
+
+    const m2 = parseFloat(document.getElementById('m2').value);
+
+    const ambSelect = document.getElementById('ambientes');
+    const ambFactor = parseFloat(ambSelect.value);
+    const ambTexto = ambSelect.options[ambSelect.selectedIndex].text;
+
+    const estado = parseFloat(document.getElementById('estado').value);
+
+    // Valor estimado de venta
+    const valorVenta = precioM2 * m2 * tipo * ambFactor * estado;
+
+    if (operacion === 'venta') {
+      const min = Math.round((valorVenta * 0.93) / 500) * 500;
+      const max = Math.round((valorVenta * 1.07) / 500) * 500;
+
+      document.getElementById('resultLabel').textContent = 'Valor estimado de venta';
+      document.getElementById('precioResultado').textContent =
+        `USD ${min.toLocaleString('es-AR')} - USD ${max.toLocaleString('es-AR')}`;
+    } else {
+      // Alquiler mensual estimado (~4.5% anual sobre el valor de venta / 12 meses)
+      const alquilerMensual = (valorVenta * 0.045) / 12;
+      const min = Math.round((alquilerMensual * 0.93) / 50) * 50;
+      const max = Math.round((alquilerMensual * 1.07) / 50) * 50;
+
+      document.getElementById('resultLabel').textContent = 'Alquiler mensual estimado';
+      document.getElementById('precioResultado').textContent =
+        `USD ${min.toLocaleString('es-AR')} - USD ${max.toLocaleString('es-AR')} / mes`;
+    }
+
+    document.getElementById('resumenProp').textContent =
+      `${tipoTexto} de ${ambTexto}, ${m2} m² en ${zonaTexto}`;
+
+    document.getElementById('step2').classList.remove('active');
+    document.getElementById('step3').classList.add('active');
+  }
+
+  function reiniciar() {
+    document.getElementById('step3').classList.remove('active');
+    document.getElementById('step1').classList.add('active');
+  }
+</script>
+
+</body>
+</html>
